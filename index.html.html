@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIITE Campus Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10243e;--brand:#0f5c6e;--gold:#d3a039;--bg:#f3f6f8;--line:#dce4ea}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 Manrope,"Noto Sans Tamil",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px solid var(--gold)}
+header b{font-size:18px;font-weight:800}
+#shell{display:flex;min-height:90vh}
+nav{width:190px;background:#fff;border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:4px}
+nav:empty{display:none}
+main{flex:1;min-width:0;padding:20px;max-width:1100px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;overflow-x:auto}
+h2,h3{margin:0 0 12px}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;max-width:100%;background:#fff;color:var(--ink)}
+button{background:var(--brand);color:#fff;border:0;font-weight:600;cursor:pointer;margin:2px}
+nav button{background:none;color:var(--ink);text-align:left}
+nav button.on{background:var(--brand);color:#fff}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:4px;font-weight:600;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th{background:#eaf1f4;text-align:left}
+td,th{padding:9px;border-bottom:1px solid var(--line)}
+#login{max-width:340px;margin:8vh auto;grid-template-columns:1fr}
+#print{display:none}
+.cards{display:grid;grid-template-columns:54mm 54mm;gap:5mm;justify-content:center}
+.id{width:54mm;height:86mm;border-radius:4mm;border:.3mm solid #ccd;overflow:hidden;text-align:center;break-inside:avoid;position:relative;font-size:8pt;line-height:1.35}
+.id .top{background:var(--c);color:#fff;height:27mm;padding-top:3mm;border-bottom:1.2mm solid var(--gold);font-weight:800;font-size:10pt}
+.id .top small{display:block;font-weight:400;font-size:6.5pt}
+.id .pic{width:25mm;height:29mm;object-fit:cover;border-radius:3mm;border:1mm solid #fff;background:#dde;margin-top:-11mm}
+.id h4{margin:1.5mm 2mm;font-size:10.5pt;color:var(--c)}
+.id dl{display:grid;grid-template-columns:auto 1fr;gap:0 2mm;text-align:left;margin:0 4mm}
+.id dd{margin:0;font-weight:600}
+.id .foot{position:absolute;bottom:0;width:100%;background:var(--c);color:#fff;padding:1.5mm;font-size:6.5pt}
+@media(max-width:700px){#shell{display:block}nav{width:auto;flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}main{padding:10px}}
+@media print{@page{size:A4;margin:10mm}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#print){display:none}#print{display:block}}
+header{background:linear-gradient(110deg,#0b1b33,#0f5c6e)}header small{display:block;font-size:11px;font-weight:400}
+nav{width:215px;background:#0b1b33}nav button{color:#dbe6f0}nav button.on{background:var(--gold);color:#0b1b33}nav p{color:#8fb3c4;margin:12px 8px 2px;font-weight:800;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.stats div{background:#fff;border-radius:12px;padding:14px;border-top:4px solid var(--gold)}.stats b{display:block;font-size:20px}
+.qr{width:130px}.id .q{position:absolute;right:2mm;bottom:9mm;width:14mm}.id dl{margin-right:17mm;font-size:7pt}.id .top{font-size:7.5pt;padding:2mm}
+.slip{border:.5mm solid var(--ink);border-radius:3mm;overflow:hidden;font-size:9.5pt}.slip>div{padding:4mm}.slip .sh{background:var(--ink);color:#fff;border-bottom:1.5mm solid var(--gold)}
+@media(max-width:700px){nav{width:auto}nav p{display:none}header b{font-size:15px}header small{font-size:9px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+<header><b>SIITE Campus<small>Synergy Institute of Information Technology and English Campus Pvt Ltd</small></b><span id="who"></span></header>
+<div id="shell"><nav id="nav"></nav><main id="app">Loading…</main></div>
+<div id="print"></div>
+<script type="module">
+const V="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+const {initializeApp}=await import(V+"app.js"),A=await import(V+"auth.js"),F=await import(V+"firestore.js");
+const config={apiKey:"AIzaSyAuy03MxgemAYVpbmf-iOYwCuosMA0xTLQ",authDomain:"cm-system-8bd91.firebaseapp.com",projectId:"cm-system-8bd91",storageBucket:"cm-system-8bd91.firebasestorage.app",messagingSenderId:"706258781223",appId:"1:706258781223:web:f7ae7ea3358939f2d07a02"};
+const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
+const maker=A.initializeAuth(initializeApp(config,"maker"),{persistence:A.inMemoryPersistence});
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const mail=u=>u.includes("@")?u:u.trim().toLowerCase()+"@siite.local";
+const today=()=>new Date().toLocaleDateString("en-CA"),month=()=>today().slice(0,7);
+const rs=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{minimumFractionDigits:2});
+const field=(k,label,t="text",v="",req="required")=>`<label>${label}<input name="${k}" type="${t}" value="${esc(v)}" ${req}></label>`;
+const pick=(k,label,list)=>`<label>${label}<select name="${k}" required>${list.map(o=>{const[v,t]=[].concat(o);return`<option value="${esc(v)}">${esc(t??v)}</option>`}).join("")}</select></label>`;
+const table=(h,r)=>r.length?`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`:"<p>No records yet.</p>";
+const btn=(a,id,t)=>`<button type="button" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
+const box=(title,h)=>`<div class="box"><h3>${title}</h3>${h}</div>`;
+const ref=(c,id)=>F.doc(db,c,id),col=c=>F.collection(db,c);
+const rows=async(c,...w)=>(await F.getDocs(F.query(col(c),...w.map(([k,v])=>F.where(k,Array.isArray(v)?"in":"==",v))))).docs.map(d=>({id:d.id,...d.data()}));
+const by=(c,id)=>(D[c]||[]).find(x=>x.id===id)||{};
+
+// Who can open what
+const LABEL={owner:"Director",chairman:"Chairman",admin:"Admin",accountant:"Accountant",lecturer:"Lecturer",student:"Student"};
+const GROUPS={Academic:["Students","Classroom","Files","Attendance"],Finance:["Fees","Payroll","Accounts"],Management:["ID cards","Users"]};
+const every=["Home",...Object.values(GROUPS).flat(),"Password"];
+const ACCESS={owner:every,admin:every,chairman:every.filter(t=>t!=="Accounts"),
+ accountant:["Home","Students","Fees","Payroll","Accounts","Password"],
+ lecturer:["Home","Students","Classroom","Files","Attendance","Payroll","Password"],
+ student:["Home","Classroom","Files","Fees","Password"]};
+const CAMPUS="Synergy Institute of Information Technology and English Campus Pvt Ltd",CONTACT="www.siitecampus.lk | siitecampus@gmail.com | +94 75 169 0529";
+const qr=t=>{const d=document.createElement("div");new QRCode(d,{text:t,width:240,height:240});return d.querySelector("canvas").toDataURL()};
+let scanner;
+let D={},me,tab="Home",editId="";
+const is=(...r)=>r.includes(me.role);
+
+async function load(){
+ D={students:[],fees:[],slips:[],users:[],salaries:[],payslips:[],files:[],posts:[],att:[],ledger:[]};
+ if(is("student")){
+  const s=await F.getDoc(ref("students",me.studentId));D.students=[{id:s.id,...s.data()}];
+  D.slips=await rows("slips",["studentId",me.studentId]);
+  const st=D.students[0],c=["class",[st.class,"All"]];
+  D.files=[...(st.access?await rows("files",["kind","material"],c):[]),...await rows("files",["ownerUid",me.id])];
+  D.posts=await rows("posts",c,...(st.access?[]:[["type","notice"]]));
+  D.att=await rows("attendance",["pid",me.studentId],["month",month()]);
+  return;
+ }
+ D.students=await rows("students");
+ if(!is("lecturer")){D.fees=await rows("fees");D.slips=await rows("slips");D.users=await rows("users")}
+ if(!is("accountant"))D.files=await rows("files");
+ const all=is("owner","admin","accountant","chairman");
+ if(is("chairman")){D.fees=await rows("fees");D.slips=await rows("slips");D.users=await rows("users")}
+ D.posts=await rows("posts");
+ D.att=await rows("attendance",["month",month()]);
+ if(is("owner","admin","accountant"))D.ledger=await rows("ledger");
+ D.payslips=await rows("payslips",...(all?[]:[["uid",me.id]]));
+ D.salaries=all?await rows("salaries"):[await F.getDoc(ref("salaries",me.id))].filter(x=>x.exists()).map(x=>({id:x.id,...x.data()}));
+}
+
+// Payroll: EPF 8% from staff; EPF 12% and ETF 3% paid by employer, all on basic
+async function runPayroll(m){
+ let n=0;
+ for(const s of D.salaries){
+  const u=by("users",s.id),id=`${s.id}_${m}`;
+  if(!u.id||u.role==="disabled"||by("payslips",id).id)continue;
+  const epf=s.basic*.08;
+  await F.setDoc(ref("payslips",id),{uid:s.id,name:u.name,month:m,basic:s.basic,allowance:s.allowance,deduction:s.deduction,epf,net:s.basic+s.allowance-s.deduction-epf,employer:s.basic*.15,status:"draft"});n++;
+ }
+ return n;
+}
+
+const views={
+Home(){const due=D.slips.filter(s=>s.status!=="paid").reduce((a,s)=>a+s.total,0);
+ return box(`Welcome, ${esc(me.name||me.username||me.email)}`,table(["Overview",""],[
+  !is("student")&&["Students",D.students.length],
+  is("owner","admin","accountant","student")&&["Fees outstanding",rs(due)],
+  is("owner","accountant")&&["Payslips waiting for payment",D.payslips.filter(p=>p.status!=="paid").length],
+  !is("accountant")&&["Files",D.files.length]].filter(Boolean)))},
+Students(){const s=by("students",editId);
+ return (is("owner","admin")?box(editId?"Edit student":"Register student",`<form id="student">${[["name","Full name"],["dob","Date of birth","date"],["gender","Gender"],["guardian","Guardian"],["phone","Phone","tel"],["email","Email","email"],["address","Address"],["class","Class"],["section","Section"],["branch","Branch"],["status","Status (registered / enrolled)"]].map(([k,l,t])=>field(k,l,t,s[k],["name","class"].includes(k)?"required":"")).join("")}<label>Photo<input type="file" id="photo" accept="image/*"></label><button>Save student</button></form>`):"")
+ +box("Students",`<input id="q" placeholder="Search name, class, status"><div id="list">${list()}</div>`)},
+Fees(){const office=is("owner","admin","accountant");
+ return (office?box("Fee structure",`<form id="fee">${pick("name","Fee type",["Course fee","Book fee","Exam fee","Certificate fee","Seminar fee","Convocation fee","Other"])}${field("class","Class")}${field("amount","Amount","number")}<button>Add fee</button></form>`+table(["Fee","Class","Amount"],D.fees.map(f=>[esc(f.name),esc(f.class),rs(f.amount)])))
+ +box("New demand slip",`<form id="slip">${pick("student","Student",D.students.map(s=>[s.id,s.name]))}${field("month","Month","month",month())}<button>Generate slip</button></form>`):"")
+ +box("Slips",table(["Student","Month","Total","Status",""],D.slips.map(s=>[esc(by("students",s.studentId).name),esc(s.month),rs(s.total),esc(s.status),
+  (office&&s.status==="due"?btn("collect",s.id,"Collect"):"")+(is("owner","admin")&&s.status==="pending"?btn("approve",s.id,"Approve"):"")+btn("receipt",s.id,"Download PDF")+(office?btn("mail",s.id,"Email"):"")])))},
+Payroll(){const all=is("owner","accountant");
+ const edit=is("owner","admin","accountant");
+ return (edit?box("Set salary",`<form id="salary">${pick("uid","Staff member",D.users.filter(u=>!["student","disabled","pending","user","chairman"].includes(u.role)).map(u=>[u.id,u.name||u.username||u.email]))}${field("basic","Basic","number")}${field("allowance","Allowances","number",0)}${field("deduction","Other deductions","number",0)}<button>Save salary</button></form>`)
+ +box("Run payroll",`<form id="run">${field("month","Month","month",month())}<button>Create payslips</button></form><p>Drafts for this month are also created automatically when you open the app on or after the 25th.</p>`):"")
+ +box("Payslips",table(["Staff","Month","Net pay","Status",""],D.payslips.filter(p=>all||p.status!=="draft").map(p=>[esc(p.name),p.month,rs(p.net),p.status,
+  (is("owner")&&p.status==="draft"?btn("pok",p.id,"Approve"):"")+(is("owner","admin","accountant")&&p.status==="approved"?btn("paid",p.id,"Mark paid"):"")+btn("pslip",p.id,"Download PDF")])))},
+Files(){const stu=is("student");
+ return (is("chairman")?"":box(stu?"Submit an assignment":"Upload material",`<form id="upload">${field("title","Title")}${stu?"":field("class","For class")}<label>PDF, Word, slides or image (max 5 MB)<input type="file" id="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.zip,image/*"></label><button>Upload</button></form>`))
+ +box("Files",table(["Title","Class","Type","By",""],D.files.map(f=>[esc(f.title),esc(f.class),f.kind==="material"?"Material":"Submission",esc(f.by),btn("down",f.id,"Download")+(f.ownerUid===me.id||is("owner","admin")?btn("del",f.id,"Delete"):"")])))},
+"ID cards"(){return box("Student ID cards",`<p>Choose a colour and students. In the print window, choose Save as PDF.</p><input type="color" id="col" value="#10243e"> ${btn("cards","","Download ID cards")}${D.students.map(s=>`<label style="display:block;font-weight:400"><span><input type="checkbox" value="${s.id}"> ${esc(s.name)} (${esc(s.class)} ${esc(s.section)})</span></label>`).join("")}`)},
+Users(){const roles=is("owner")?["owner","chairman","admin","accountant","lecturer","student"]:["accountant","lecturer","student"];
+ return (is("chairman")?"":box("Create login",`<form id="user">${field("name","Full name")}${field("username","Username")}${field("password","Password (6+ characters)","password")}${pick("role","Role",roles.map(x=>[x,LABEL[x]]))}${pick("studentId","Student record (students only)",[["","None"],...D.students.map(s=>[s.id,s.name])])}<button>Create login</button></form>`))
+ +box("Logins",table(["Name","Username","Role"],D.users.map(u=>{const lock=is("chairman")||u.id===me.id||(!is("owner")&&["owner","admin","chairman"].includes(u.role));
+  const choices=[...new Set([u.role,...(u.studentId?["student"]:roles.filter(r=>r!=="student")),"disabled"])];
+  return[esc(u.name),esc(u.username||u.email),lock?esc(u.role):`<select data-user="${u.id}">${choices.map(r=>`<option value="${esc(r)}" ${r===u.role?"selected":""}>${esc(LABEL[r]||r)}</option>`).join("")}</select>`]})))},
+Password(){return box("Change password",`<form id="pass">${field("old","Current password","password")}${field("new","New password","password")}<button>Change password</button></form>`)}
+};
+const oldHome=views.Home;
+views.Home=()=>{const stu=is("student"),pid=stu?me.studentId:me.id,days=D.att.filter(a=>a.pid===pid).length,s=by("salaries",me.id);
+ const tile=(t,v)=>`<div>${t}<b>${v}</b></div>`,st=stu?D.students[0]:{};
+ const net=s.basic?s.basic*.92+s.allowance-s.deduction:0;
+ return `<div class="stats">${tile("Days present this month",days)}${stu?tile("Class access",st.access?"Active":"Waiting for payment approval"):tile("Basic salary",rs(s.basic))+tile("Net salary this month",rs(net))+tile("Earned by attendance so far",rs(net*Math.min(days,26)/26))}</div>`
+ +(stu?"":oldHome())+box("Notices",table(["Date","Notice"],D.posts.filter(p=>p.type==="notice").map(p=>[esc(p.date),`<b>${esc(p.title)}</b><br>${esc(p.text)}`])))
+ +box("My attendance QR",`<img class="qr" src="${qr((stu?"S:":"U:")+pid)}" alt="Attendance QR">`)};
+views.Classroom=()=>(is("owner","admin","lecturer")?box("Post a notice, live class or video",`<form id="post">${pick("type","Type",[["notice","Notice"],["live","Live class link"],["video","Video class link"]])}${field("title","Title")}${field("class","Class (or All)","text","All")}${field("url","Link (https)","url","","")}${field("text","Message","text","","")}<button>Send</button></form>`):"")
+ +box("Notices and classes",table(["Date","Type","Title","Class",""],[...D.posts].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>[p.date,p.type,`<b>${esc(p.title)}</b><br>${esc(p.text)}`,esc(p.class),(p.url.startsWith("https://")?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${p.type==="live"?"Join class":"Open"}</a> `:"")+(is("owner","admin")?btn("unpost",p.id,"Delete"):"")])));
+views.Attendance=()=>(is("chairman")?"":box("Scan QR",`${btn("scan","","Start camera")}<div id="reader"></div><p id="msg"></p>`))
+ +box("This month",table(["Date","Time","Name"],[...D.att].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(a=>[a.date,a.time,esc(a.name)])));
+views.Accounts=()=>{const sum=a=>a.reduce((t,x)=>t+x,0),of=t=>D.ledger.filter(l=>l.type===t).map(l=>l.amount);
+ const fees=sum(D.slips.filter(x=>x.status==="paid").map(x=>x.total)),pay=sum(D.payslips.filter(p=>p.status==="paid").map(p=>p.net+p.epf+p.employer)),inc=fees+sum(of("Income")),exp=pay+sum(of("Expense"));
+ return `<div class="stats">${[["Fee income",fees],["Total income",inc],["Salaries paid",pay],["Total expenses",exp],["Balance",inc-exp]].map(([t,v])=>`<div>${t}<b>${rs(v)}</b></div>`).join("")}</div>`
+ +box("Add income or expense",`<form id="ledger">${pick("type","Type",["Expense","Income"])}${field("note","Description")}${field("amount","Amount","number")}${field("date","Date","date",today())}<button>Save</button></form>`)
+ +box("Entries",table(["Date","Type","Description","Amount"],D.ledger.map(l=>[l.date,l.type,esc(l.note),rs(l.amount)])))};
+async function mark(code){
+ const [k,pid]=code.split(":"),stu=k==="S",p=stu?by("students",pid):by("users",pid);
+ if(!pid||(!stu&&!is("owner","admin")))return $("#msg").textContent="This QR cannot be marked by you.";
+ if(!p.id)return $("#msg").textContent="Unknown QR code.";
+ const id=`${pid}_${today()}`,d=ref("attendance",id);
+ if(!(await F.getDoc(d)).exists())await F.setDoc(d,{pid,type:stu?"student":"staff",name:p.name||p.username,date:today(),month:month(),time:new Date().toTimeString().slice(0,5)});
+ $("#msg").textContent="Present: "+(p.name||p.username);
+}
+function list(){const q=($("#q")?.value||"").toLowerCase();
+ return table(["","Name","Class","Branch","Status",""],D.students.filter(s=>[s.name,s.class,s.section,s.status].join(" ").toLowerCase().includes(q)).map(s=>[s.photo?`<img src="${esc(s.photo)}" width="36" height="36" style="object-fit:cover;border-radius:50%">`:"",esc(s.name),esc(s.class+" "+(s.section||"")),esc(s.branch),esc(s.status),is("owner","admin")?btn("edit",s.id,"Edit")+btn("grant",s.id,s.access?"Remove access":"Give access"):esc(s.phone)]))}
+
+const link=t=>ACCESS[me.role].includes(t)?`<button data-tab="${t}" class="${t===tab?"on":""}">${t}</button>`:"";
+const render=()=>{scanner?.clear().catch(()=>{});scanner=null;$("#nav").innerHTML=link("Home")+Object.entries(GROUPS).map(([g,l])=>{const h=l.map(link).join("");return h&&`<p>${g}</p>${h}`}).join("")+link("Password");$("#app").innerHTML=views[tab]()};
+const refresh=async()=>{await load();render()};
+const fail=e=>alert(/permission/.test(e.code||e.message)?"Not allowed. Check your role, and that the new firestore.rules are published.":/invalid-credential/.test(e.code)?"Wrong username or password.":/email-already/.test(e.code)?"That username is taken.":e.message);
+const print=(h,size="A4")=>{$("#print").innerHTML=`<style>@page{size:${size};margin:8mm}</style>`+h;setTimeout(()=>window.print(),400)};
+const doc=(title,info,lines,total)=>print(`<div class="slip"><div class="sh"><b>${CAMPUS}</b><br><small>${CONTACT}</small></div><div><h3>${title}</h3><p>${info}</p>${table(["Item","Amount"],lines)}<h3 style="text-align:right">${total}</h3><p>Issued ${today()}</p><p style="margin-top:14mm">Received by: ______________ &nbsp; Authorised: ______________</p></div></div>`,"A5");
+const shrink=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,400/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.8))};i.onerror=no;i.src=URL.createObjectURL(f)});
+const readUrl=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+
+A.onAuthStateChanged(auth,async u=>{
+ try{
+  $("#nav").innerHTML=$("#who").innerHTML="";tab="Home";editId="";
+  if(!u)return $("#app").innerHTML=`<div class="box" id="login"><h2>SIITE Campus Portal</h2><p>${CAMPUS}<br><small>${CONTACT}</small></p><form id="signin" style="grid-template-columns:1fr">${field("username","Username")}${field("password","Password","password")}<button>Sign in</button></form></div>`;
+  const s=await F.getDoc(ref("users",u.uid));me={id:u.uid,...s.data()};
+  $("#who").innerHTML=`${LABEL[me.role]||""} ${btn("out","","Sign out")}`;
+  if(!ACCESS[me.role])return $("#app").innerHTML="This login has no access yet. Ask the admin.";
+  await load();
+  if(is("owner","admin","accountant")&&new Date().getDate()>=25&&await runPayroll(month()))await load();
+  render();
+ }catch(e){fail(e)}
+});
+let idle;const reset=()=>{clearTimeout(idle);idle=setTimeout(()=>A.signOut(auth),18e5)};["click","keydown","touchstart"].forEach(e=>addEventListener(e,reset));reset();
+
+addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),b=f.querySelector("button");b.disabled=true;
+ try{
+  if(f.id==="signin")return await A.signInWithEmailAndPassword(auth,mail(v.username),v.password);
+  if(f.id==="pass"){await A.reauthenticateWithCredential(auth.currentUser,A.EmailAuthProvider.credential(auth.currentUser.email,v.old));await A.updatePassword(auth.currentUser,v.new);f.reset();return alert("Password changed.")}
+  if(f.id==="student"){const p=$("#photo").files[0];if(p)v.photo=await shrink(p);editId?await F.updateDoc(ref("students",editId),v):await F.addDoc(col("students"),v);editId=""}
+  if(f.id==="fee")await F.addDoc(col("fees"),{...v,amount:+v.amount});
+  if(f.id==="slip"){const items=D.fees.filter(x=>x.class===by("students",v.student).class),id=`${v.student}_${v.month}`;
+   if(!items.length)return alert("Add a fee for this class first.");
+   if(by("slips",id).id)return alert("This month already has a slip.");
+   await F.setDoc(ref("slips",id),{studentId:v.student,month:v.month,items:items.map(({name,amount})=>({name,amount})),total:items.reduce((a,x)=>a+x.amount,0),status:"due"})}
+  if(f.id==="post")await F.addDoc(col("posts"),{...v,date:today()});
+  if(f.id==="ledger")await F.addDoc(col("ledger"),{...v,amount:+v.amount});
+  if(f.id==="salary")await F.setDoc(ref("salaries",v.uid),{basic:+v.basic,allowance:+v.allowance,deduction:+v.deduction});
+  if(f.id==="run")alert(await runPayroll(v.month)+" payslip(s) created.");
+  if(f.id==="user"){
+   if(!/^[a-z0-9._-]+$/i.test(v.username))return alert("Username: letters, numbers, dot, dash only.");
+   if(v.role==="student"&&!v.studentId)return alert("Choose the student record.");
+   const {user}=await A.createUserWithEmailAndPassword(maker,mail(v.username),v.password);
+   await F.setDoc(ref("users",user.uid),{name:v.name,username:v.username.toLowerCase(),role:v.role,studentId:v.role==="student"?v.studentId:""});
+   await A.signOut(maker)}
+  if(f.id==="upload"){const file=$("#file").files[0];if(file.size>5*1048576)return alert("File is over 5 MB.");
+   const data=await readUrl(file),parts=data.match(/[\s\S]{1,900000}/g),stu=is("student");
+   const d=await F.addDoc(col("files"),{title:v.title,class:stu?D.students[0].class:v.class,kind:stu?"submission":"material",ownerUid:me.id,by:me.name||"Staff",fileName:file.name,parts:parts.length});
+   for(let i=0;i<parts.length;i++)await F.setDoc(F.doc(db,"files",d.id,"parts",String(i)),{data:parts[i]})}
+  await refresh();
+ }catch(err){fail(err)}finally{b.disabled=false}
+});
+
+addEventListener("click",async e=>{
+ const x=e.target.closest("button");if(!x)return;const {a,id,tab:t}=x.dataset;
+ try{
+  if(t){tab=t;editId="";return render()}
+  if(a==="out")return A.signOut(auth);
+  if(a==="edit"){editId=id;render();return scrollTo(0,0)}
+  if(a==="grant"){await F.updateDoc(ref("students",id),{access:!by("students",id).access});return refresh()}
+  if(a==="unpost"){await F.deleteDoc(ref("posts",id));return refresh()}
+  if(a==="scan"){if(scanner)return;scanner=new Html5QrcodeScanner("reader",{fps:5,qrbox:220});let last;return scanner.render(t=>{if(t!==last){last=t;mark(t).catch(fail)}})}
+  if(a==="collect"){await F.updateDoc(ref("slips",id),{status:"pending",paidOn:today()});return refresh()}
+  if(a==="approve"){await F.updateDoc(ref("slips",id),{status:"paid"});return refresh()}
+  if(a==="pok"){await F.updateDoc(ref("payslips",id),{status:"approved"});return refresh()}
+  if(a==="paid"){await F.updateDoc(ref("payslips",id),{status:"paid",paidOn:today()});return refresh()}
+  if(a==="receipt"||a==="mail"){const s=by("slips",id),p=by("students",s.studentId),title=s.status==="paid"?"Fee receipt":"Fee demand slip";
+   if(a==="mail")return location.href=`mailto:${encodeURIComponent(p.email||"")}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${p.name}, ${s.month}: ${rs(s.total)} (${s.status})`)}`;
+   return doc(title,`${esc(p.name)}, class ${esc(p.class)}<br>Month: ${esc(s.month)}<br>Status: ${esc(s.status)}`,s.items.map(i=>[esc(i.name),rs(i.amount)]),"Total: "+rs(s.total))}
+  if(a==="pslip"){const p=by("payslips",id);return doc("Payslip "+p.month,`${esc(p.name)}<br>Status: ${p.status}<br>Employer EPF + ETF: ${rs(p.employer)}`,[["Basic",rs(p.basic)],["Allowances",rs(p.allowance)],["EPF 8%","- "+rs(p.epf)],["Other deductions","- "+rs(p.deduction)]],"Net pay: "+rs(p.net))}
+  if(a==="down"){const f=by("files",id);let data="";for(let i=0;i<f.parts;i++)data+=(await F.getDoc(F.doc(db,"files",id,"parts",String(i)))).data().data;
+   const l=document.createElement("a");l.href=data;l.download=f.fileName;return l.click()}
+  if(a==="del"){if(!confirm("Delete this file?"))return;const f=by("files",id);for(let i=0;i<f.parts;i++)await F.deleteDoc(F.doc(db,"files",id,"parts",String(i)));await F.deleteDoc(ref("files",id));return refresh()}
+  if(a==="cards"){const sel=[...document.querySelectorAll("input[type=checkbox]:checked")].map(c=>by("students",c.value));
+   if(!sel.length)return alert("Select at least one student.");
+   print(`<div class="cards">${sel.map(s=>`<div class="id" style="--c:${$("#col").value}"><div class="top">SIITE Campus<small>${CAMPUS}<br>Student identity card</small></div>${s.photo?`<img class="pic" src="${esc(s.photo)}">`:`<svg class="pic"></svg>`}<h4>${esc(s.name)}</h4><dl><dt>ID</dt><dd>${esc(s.id.slice(0,8).toUpperCase())}</dd><dt>Class</dt><dd>${esc(s.class)} ${esc(s.section)}</dd><dt>Branch</dt><dd>${esc(s.branch)}</dd><dt>Phone</dt><dd>${esc(s.phone)}</dd></dl><img class="q" src="${qr("S:"+s.id)}"><div class="foot">www.siitecampus.lk | +94 75 169 0529<br>siitecampus@gmail.com | Valid for ${new Date().getFullYear()+1}</div></div>`).join("")}</div>`)}
+ }catch(err){fail(err)}
+});
+addEventListener("input",e=>{if(e.target.id==="q")$("#list").innerHTML=list()});
+addEventListener("change",async e=>{const x=e.target;if(x.dataset.user)try{await F.updateDoc(ref("users",x.dataset.user),{role:x.value});await refresh()}catch(err){fail(err)}});
+</script>
+</body>
+</html>
