@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+ <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1a73e8" />
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src data: blob:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com data: blob:; frame-src 'self' https://cm-system-8bd91.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -595,6 +597,13 @@ addEventListener("input",e=>{const t=e.target;if(t.id==="code")$("#live").srcdoc
 if(t.dataset.type){const p=t.previousElementSibling.textContent,v=t.value;if(v.length<2)started=Date.now();const ok=[...v].filter((c,i)=>c===p[i]).length,m=Math.max(Date.now()-started,1000)/60000;t.nextElementSibling.textContent=`${Math.round(ok/5/m)} words per minute, ${Math.round(ok/(v.length||1)*100)}% accuracy`}
 if(e.target.id==="q")$("#list").innerHTML=list()});
 addEventListener("change",async e=>{const x=e.target;if(x.dataset.user)try{await F.updateDoc(ref("users",x.dataset.user),{role:x.value});await refresh()}catch(err){fail(err)}});
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js");
+    });
+  }
 </script>
 </body>
 </html>
